@@ -49,3 +49,13 @@ et la clé anon ; la configuration locale est gardée dans `.env.dev-local`. Pui
 
 `deploy/vps/sauvegarde.sh` à 3 h 00 (crontab de `deploy`) : base complète
 (`pg_dump` de `supabase-db`) + fichiers (`supabase/volumes/storage`), 14 jours.
+
+## Le fichier Caddy
+
+`deploy/vps/mosquee.caddy` est la copie de reference de `/opt/proxy/sites/mosquee.caddy`, versionnee ici
+depuis le 2026-12-03 : jusque-la elle n'existait QUE sur le serveur, et une
+restauration du VPS l'aurait perdue. Elle en est la copie exacte.
+
+Apres l'avoir modifiee : `scp` vers `/opt/proxy/sites/`, puis
+`docker exec caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile`
+avant `caddy reload` (une configuration invalide n'est alors pas appliquee).

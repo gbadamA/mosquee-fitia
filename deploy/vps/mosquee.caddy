@@ -1,0 +1,31 @@
+# Mosquée Fitya — /opt/apps/mosquee (Supabase auto-hébergé + tableau de bord)
+api-mosquee.fityalogisticgroup.com {
+	import journal mosquee-api
+	encode zstd gzip
+	# Seules les API publiques passent ; le Studio (racine de la passerelle)
+	# reste réservé au tunnel SSH :
+	#   ssh -L 8000:localhost:8000 fitya, puis docker exec ... (voir LISEZMOI)
+	@api path /auth/v1/* /rest/v1/* /realtime/v1/* /storage/v1/* /functions/v1/* /graphql/v1/*
+	handle @api {
+		reverse_proxy supabase-envoy:8000
+	}
+	handle {
+		respond "Not found" 404
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+}
+
+mosquee.fityalogisticgroup.com {
+	import journal mosquee-dashboard
+	encode zstd gzip
+	reverse_proxy mosquee-dashboard:3031
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+}
